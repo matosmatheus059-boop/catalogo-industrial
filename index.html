@@ -403,6 +403,16 @@
     .sector-form { display: flex; gap: 8px; margin-top: 10px; }
     .sector-form input { flex: 1; min-width: 0; }
     .sector-item { display: flex; flex-direction: column; }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 15px; }
+    .panel-head h2 { margin: 0; }
+    .menu-wrap { position: relative; margin-left: auto; }
+    .sector-menu-wrap { position: relative; align-self: flex-end; }
+    .menu-dots, .sector-menu-dots { border: 1px solid #3b5873; border-radius: 8px; background: transparent; color: #fff; font-size: 18px; font-weight: 800; line-height: 1; padding: 5px 11px; }
+    .sector-menu-dots { margin-top: 6px; border-color: var(--line); background: var(--white); color: var(--ink); }
+    .menu { position: absolute; right: 0; top: 100%; z-index: 20; min-width: 180px; margin-top: 6px; padding: 6px; border-radius: 10px; background: #fff; box-shadow: 0 12px 30px rgba(0, 0, 0, .25); }
+    .menu button { display: block; width: 100%; border: 0; border-radius: 7px; padding: 9px 11px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 700; text-align: left; }
+    .menu button:hover { background: #f2f5f8; }
+    .menu [data-remove-sector] { color: var(--red); }
     .sector-remove { margin-top: 6px; border: 1px solid var(--line); border-radius: 7px; padding: 6px; background: var(--white); color: var(--red); font-size: 12px; font-weight: 700; }
   </style>
 </head>
@@ -438,7 +448,7 @@
         <h2>Setores</h2>
         <p>Escolha um setor para consultar e administrar as peças.</p>
       </div>
-      <div class="sector-manage">
+      <div class="sector-manage" hidden>
         <h2>Gerenciar setores</h2>
         <form id="addSectorForm" class="sector-form">
           <input id="newSectorInput" maxlength="40" placeholder="Nome do novo setor, ex.: Usinagem" required>
@@ -447,7 +457,15 @@
         <p class="message" id="sectorMessage" role="status"></p>
       </div>
       <div class="sector-panel">
-        <h2>Seus setores</h2>
+        <div class="panel-head">
+          <h2>Seus setores</h2>
+          <div class="menu-wrap">
+            <button class="menu-dots" id="sectorMenuButton" type="button" aria-label="Opções de setores">⋮</button>
+            <div class="menu" id="sectorMenu" hidden>
+              <button type="button" id="menuAddSector">＋ Adicionar setor</button>
+            </div>
+          </div>
+        </div>
         <div class="sector-grid" id="sectorGrid"></div>
       </div>
     </section>
@@ -726,13 +744,23 @@
               <span class="sector-count">${count} ${count === 1 ? "peça cadastrada" : "peças cadastradas"}</span>
             </button>
             ${removable
-              ? `<button class="sector-remove" type="button" data-remove-sector="${escapeHtml(sector)}">Remover setor</button>`
+              ? `<div class="sector-menu-wrap"><button class="sector-menu-dots" type="button" data-sector-menu="${escapeHtml(sector)}" aria-label="Opções do setor">⋮</button><div class="menu" hidden><button type="button" data-remove-sector="${escapeHtml(sector)}">Remover setor</button></div></div>`
               : ""}
           </div>`;
       }).join("");
 
       byId("sectorGrid").querySelectorAll("[data-sector]").forEach(button => {
         button.addEventListener("click", () => openSector(button.dataset.sector));
+      });
+
+      byId("sectorGrid").querySelectorAll("[data-sector-menu]").forEach(button => {
+        button.addEventListener("click", event => {
+          event.stopPropagation();
+          const menu = button.nextElementSibling;
+          const abrir = menu.hidden;
+          document.querySelectorAll(".menu").forEach(m => m.hidden = true);
+          menu.hidden = !abrir;
+        });
       });
 
       byId("sectorGrid").querySelectorAll("[data-remove-sector]").forEach(button => {
@@ -1075,6 +1103,23 @@
     searchInput.addEventListener("input", renderMaterials);
 
     byId("addSectorForm").addEventListener("submit", addSector);
+
+    byId("sectorMenuButton").addEventListener("click", event => {
+      event.stopPropagation();
+      byId("sectorMenu").hidden = !byId("sectorMenu").hidden;
+    });
+
+    byId("menuAddSector").addEventListener("click", () => {
+      byId("sectorMenu").hidden = true;
+      const box = document.querySelector(".sector-manage");
+      box.hidden = false;
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+      byId("newSectorInput").focus();
+    });
+
+    document.addEventListener("click", () => {
+      document.querySelectorAll(".menu").forEach(m => m.hidden = true);
+    });
 
     byId("materialForm").addEventListener("submit", async event => {
       event.preventDefault();
