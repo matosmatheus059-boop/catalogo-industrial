@@ -402,13 +402,13 @@
     .sector-manage { margin-top: 14px; padding: 16px; border-radius: 15px; background: var(--white); box-shadow: var(--shadow); }
     .sector-form { display: flex; gap: 8px; margin-top: 10px; }
     .sector-form input { flex: 1; min-width: 0; }
-    .sector-item { display: flex; flex-direction: column; }
+    .sector-item { position: relative; display: flex; flex-direction: column; }
     .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 15px; }
     .panel-head h2 { margin: 0; }
     .menu-wrap { position: relative; margin-left: auto; }
-    .sector-menu-wrap { position: relative; align-self: flex-end; }
+    .sector-menu-wrap { position: absolute; top: 8px; right: 8px; z-index: 5; }
     .menu-dots, .sector-menu-dots { border: 1px solid #3b5873; border-radius: 8px; background: transparent; color: #fff; font-size: 18px; font-weight: 800; line-height: 1; padding: 5px 11px; }
-    .sector-menu-dots { margin-top: 6px; border-color: var(--line); background: var(--white); color: var(--ink); }
+    .sector-menu-dots { margin-top: 0; border-color: transparent; background: transparent; color: #fff; padding: 2px 8px; }
     .menu { position: absolute; right: 0; top: 100%; z-index: 20; min-width: 180px; margin-top: 6px; padding: 6px; border-radius: 10px; background: #fff; box-shadow: 0 12px 30px rgba(0, 0, 0, .25); }
     .menu button { display: block; width: 100%; border: 0; border-radius: 7px; padding: 9px 11px; background: transparent; color: var(--ink); font-size: 14px; font-weight: 700; text-align: left; }
     .menu button:hover { background: #f2f5f8; }
